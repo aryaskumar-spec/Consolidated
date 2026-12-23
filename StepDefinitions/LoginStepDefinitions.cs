@@ -29,8 +29,15 @@ public sealed class LoginStepDefinitions
     }
 
     [Then("I should be redirected to the dashboard")]
-    public void ThenIShouldBeRedirectedToTheDashboard()
+    public async Task ThenIShouldBeRedirectedToTheDashboard()
     {
         Assert.That(_loginPage.IsLoginSuccessful(), Is.True, "The dashboard did not load after login.");
+        var response = await _loginPage.GetLoginResponseAsync();
+
+        Assert.That(response.IsSuccessful, Is.True, response.ErrorMessage);
+        Assert.That(response.Data, Is.Not.Null);
+        Assert.That(response.Data!.Message, Is.EqualTo("Login Successfully"));
+        Assert.That(response.Data.Token, Is.Not.Empty);
+        Assert.That(response.Data.UserId, Is.Not.Empty);
     }
 }
